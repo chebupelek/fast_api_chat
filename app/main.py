@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from . import health
 from .auth import router as auth
 from .db import engine
+from .servers import router as servers
 
 
 @asynccontextmanager
@@ -17,7 +18,7 @@ async def lifespan(app):
 
 def create_app():
     app = FastAPI(title="Messenger", lifespan=lifespan)
-    for module in (health, auth):
+    for module in (health, auth, servers):
         app.include_router(module.router)
     return app
 
