@@ -15,3 +15,13 @@ def create(sid: int, data: ChannelInput, uid=Depends(user_id), db=Depends(sessio
 @router.get("")
 def channels(sid: int, uid=Depends(user_id), db=Depends(session)):
     return service.channels(db, sid, uid)
+
+def managed(db, sid, cid, uid):
+    require_owner(db, sid, uid)
+    channel = db.get(Channel, cid)
+    if channel is None or channel.server_id != sid:
+        raise HTTPException(
+            404,
+            "Канал не найден"
+        )
+    return channel
