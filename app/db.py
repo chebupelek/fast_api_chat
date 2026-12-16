@@ -1,16 +1,13 @@
 from sqlalchemy import create_engine, literal, select
 
-from .config import DATABASE_URL
+from .config import database_url
+
+engine = create_engine(database_url, pool_pre_ping=True)
 
 
-engine = create_engine(DATABASE_URL, pool_pre_ping=True)
-
-
-def check_connection() -> int:
+def check_connection():
     with engine.connect() as connection:
-        statement = select(literal(1))
-        result = connection.execute(statement)
-        return result.scalar_one()
+        return connection.execute(select(literal(1))).scalar_one()
 
 
 if __name__ == "__main__":
