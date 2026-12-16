@@ -2,14 +2,22 @@ from fastapi import APIRouter, Depends, Query
 
 from ..dependencies import session, user_id
 from . import service
+from starlette.concurrency import run_in_threadpool
+from ..db import sessions
+from ..realtime.hub import broadcast
 from .schemas import Body
 
 router = APIRouter(tags=["messages"])
 
 
 @router.post("/channels/{cid}/messages", status_code=201)
-def send(cid: int, data: Body, uid=Depends(user_id), db=Depends(session)):
-    return service.publish(db, cid, uid, data.text)
+async def send(cid: int, data: Body, uid=Depends(user_id)):
+    def save():
+        with sessions() as db:
+            return service.publish(db, cid, uid, data.text)
+    message = await run_in_threadpool(save)
+    await broadcast(cid, message)
+    return message
 
 
 @router.get("/channels/{cid}/messages")
