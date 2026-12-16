@@ -39,3 +39,11 @@ async def subscribe(socket: WebSocket, cid: int):
             peers.pop(socket, None)
             if not peers:
                 subscribers.pop(cid, None)
+                
+@router.websocket("/ws")
+async def personal(socket: WebSocket):
+    await subscribe(socket)
+    
+@router.websocket("/ws/{cid}")
+async def by_channel(socket: WebSocket, cid: int):
+    await subscribe(socket, cid)

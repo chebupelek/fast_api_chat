@@ -28,3 +28,9 @@ async def broadcast(cid, message):
                 pass
         except (WebSocketDisconnect, RuntimeError, OSError):
             peers.pop(socket, None)
+            
+def audience(db, sid):
+    return set(db.scalars(select(Membership.user_id).where(Membership.server_id == sid)))
+
+def notify(tasks, users, kind, **payload):
+    tasks.add_task(broadcast, set(users), {"type": kind, **payload})
