@@ -6,6 +6,7 @@ from . import health
 from .auth import router as auth
 from .channels import router as channels
 from .db import engine
+from .messages import router as messages
 from .servers import router as servers
 
 
@@ -19,7 +20,7 @@ async def lifespan(app):
 
 def create_app():
     app = FastAPI(title="Messenger", lifespan=lifespan)
-    for module in (health, auth, servers, channels):
+    for module in (health, auth, servers, channels, messages):
         app.include_router(module.router)
     return app
 
