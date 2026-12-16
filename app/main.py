@@ -6,6 +6,7 @@ from . import health
 from .auth import router as auth
 from .channels import router as channels
 from .db import engine
+from .integrations.channel_cache import client
 from .messages import router as messages
 from .realtime import router as realtime
 from .servers import router as servers
@@ -16,6 +17,7 @@ async def lifespan(app):
     try:
         yield
     finally:
+        client.close()
         engine.dispose()
 
 
