@@ -25,3 +25,55 @@ def managed(db, sid, cid, uid):
             "Канал не найден"
         )
     return channel
+
+
+@router.patch("/{cid}")
+def rename(
+    sid: int,
+    cid: int,
+    data: Named,
+    tasks: BackgroundTasks,
+    uid=Depends(user_id),
+    db=Depends(session)
+):
+    channel = managed(db, sid, cid, uid)
+    channel.name = data.name
+    commit(db)
+    channel_cache.invalidate(sid)
+    notify(
+        tasks,
+        audience(db, sid),
+        "channel.updated",
+        server_id=sid,
+        channel_id=cid
+    )
+    return {
+        "id": cid,
+        "name": channel.name,
+        "kind": channel.kind
+    }
+    
+@router.delete("/{cid}")
+def remove(
+    sid: int,
+    cid: int,
+    tasks: BackgroundTasks,
+    uid=Depends(user_id),
+    db=Depends(session)
+):
+    channel = managed(db, sid, cid, uid)
+    db.execute(
+        delete(Message)
+        .where(Message.channel_id == cid)
+    )
+    db.delete(channel)
+    commit(db)
+    channel_cache.invalidate(sid)
+    notify(
+        tasks,
+        audience(db, sid),
+        "channel.deleted",
+        server_id=sid,
+        channel_id=cid
+    )
+    return {"id": cid}
