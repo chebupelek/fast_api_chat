@@ -1,7 +1,9 @@
-from sqlalchemy import ForeignKey, Identity, String
+from sqlalchemy import ForeignKey, Identity, String, TIMESTAMP
 from sqlalchemy.orm import Mapped, mapped_column
 
 from ..db import Base
+from datetime import datetime
+from ..timestamps import now
 
 
 class User(Base):
@@ -9,6 +11,7 @@ class User(Base):
     id: Mapped[int] = mapped_column(Identity(), primary_key=True)
     name: Mapped[str] = mapped_column(String(80), unique=True)
     password_hash: Mapped[str] = mapped_column(String(255))
+    created_at: Mapped[datetime | None] = mapped_column(TIMESTAMP(), default=now)
     
     
 class LoginSession(Base):

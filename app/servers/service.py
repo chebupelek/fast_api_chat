@@ -1,5 +1,6 @@
 from fastapi import HTTPException
 from sqlalchemy import select
+from ..timestamps import iso
 
 from ..auth.models import User
 from ..transaction import commit
@@ -18,17 +19,25 @@ def require_owner(db, server_id, user_id):
 
 
 def create(db, uid, name):
-    server = Server(name=name, owner_id=uid)
+    server = Server(name=name, owner_id=uid )
     db.add(server)
     db.flush()
     db.add(Membership(server_id=server.id, user_id=uid))
     commit(db)
-    return {"id": server.id, "name": server.name}
+    return describe(server)
 
 
 def mine(db, uid):
-    query = select(Server).join(Membership).where(Membership.user_id == uid).order_by(Server.id)
-    return [{"id": row.id, "name": row.name} for row in db.scalars(query)]
+    query = (
+        select(Server)
+        .join(Membership)
+        .where(Membership.user_id == uid)
+        .order_by(Server.id)
+    )
+    return [
+        describe(row)
+        for row in db.scalars(query)
+    ]
 
 
 def join(db, sid, uid, member_id):
@@ -38,4 +47,13 @@ def join(db, sid, uid, member_id):
     if db.get(Membership, (sid, member_id)) is None:
         db.add(Membership(server_id=sid, user_id=member_id))
         commit(db)
-    return {"user_id": member_id}
+        return True
+    return False
+
+def describe(row):
+    return {
+        "id": row.id,
+        "name": row.name,
+        "owner_id": row.owner_id,
+        "created_at": iso(row.created_at)
+    }

@@ -5,6 +5,7 @@ from ..integrations import channel_cache
 from ..servers.service import require_member, require_owner
 from ..transaction import commit
 from .models import Channel
+from ..timestamps import iso
 
 
 def access_channel(db, channel_id, user_id):

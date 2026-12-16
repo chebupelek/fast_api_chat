@@ -4,6 +4,7 @@ from secrets import token_urlsafe
 from fastapi import HTTPException
 from sqlalchemy import select
 from time import time
+from ..timestamps import iso
 
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
@@ -22,7 +23,7 @@ def register(db, name, password):
     user = User(name=name, password_hash=hasher.hash(password))
     db.add(user)
     commit(db)
-    return {"id": user.id, "name": user.name}
+    return {"id": user.id, "name": user.name, "created_at": iso(user.created_at)}
 
 
 def login(db, name, password):

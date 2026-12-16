@@ -3,11 +3,11 @@ from ..channels.service import access_channel
 from ..transaction import commit
 from .models import Message
 from .repository import page
+from ..timestamps import iso
 
 
 def serialize(row):
-    return {"id": row.id, "channel_id": row.channel_id,
-            "author_id": row.author_id, "text": row.text}
+    return {"id": row.id, "channel_id": row.channel_id, "author_id": row.author_id, "text": row.text, "created_at": iso(row.created_at), "updated_at": iso(row.updated_at)}
 
 
 def publish(db, channel_id, user_id, text):
